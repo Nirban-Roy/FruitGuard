@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Frootopica Systems · meet the team</title>
+  <!-- Google Font & Font Awesome 6 -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,500;14..32,700;14..32,800;14..32,900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* ---------- RESET & GLOBAL ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      overflow-x: hidden;
+      background: #030712;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: #f0f9ff;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---------- HEADER (supernova, full width) ---------- */
+    header {
+      width: 100%;
+      padding: clamp(3.5rem, 14vw, 7rem) 1.5rem;
+      text-align: center;
+      background: radial-gradient(ellipse at 50% 30%, #1a2f3a, #020617 90%);
+      position: relative;
+      isolation: isolate;
+      border-bottom: 1px solid #1e3b2e;
+    }
+
+    header::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 70% 10%, #10b98130, transparent 60%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    h1 {
+      font-size: clamp(2.8rem, 12vw, 5.2rem);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      background: linear-gradient(145deg, #b8f2d6, #7dd3fc, #c4b5fd);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 8px 16px #00000080);
+      margin-bottom: 0.5rem;
+      position: relative;
+      z-index: 3;
+    }
+
+    .subtitle {
+      font-size: clamp(1rem, 4vw, 1.6rem);
+      font-weight: 300;
+      background: #0f212fc0;
+      backdrop-filter: blur(8px);
+      display: inline-block;
+      padding: 0.75rem 2.2rem;
+      border-radius: 60px;
+      border: 1px solid #10b98150;
+      color: #d6eaff;
+      box-shadow: 0 20px 30px -15px black;
+      margin-top: 1rem;
+      z-index: 2;
+      position: relative;
+    }
+
+    /* ---------- SECTION (centered content, max-width for readability) ---------- */
+    .section {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 5rem 1.8rem;
+    }
+
+    .section-title {
+      font-size: clamp(2.2rem, 6vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .section-title i {
+      background: linear-gradient(145deg, #10b981, #059669);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-size: 2.4rem;
+      filter: drop-shadow(0 0 10px #10b981);
+    }
+
+    /* ----- PRODUCT CARDS (links preserved, buttons centered) ----- */
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin: 2rem 0 1rem;
+    }
+
+    .card {
+      background: rgba(18, 32, 48, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid #2b4b3c;
+      border-radius: 2.5rem;
+      padding: 2.2rem 1.8rem 2.2rem;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      box-shadow: 0 30px 35px -25px black;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      background: #1b3349e0;
+      border-color: #10b981;
+      box-shadow: 0 40px 50px -25px #000, 0 0 0 2px #10b98140 inset;
+    }
+
+    .card h3 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .card h3 i {
+      font-size: 2.4rem;
+      color: #10b981;
+      filter: drop-shadow(0 0 5px #10b981);
+    }
+
+    .card p {
+      color: #cbd5e1;
+      font-weight: 400;
+      font-size: 1rem;
+      line-height: 1.7;
+      margin-bottom: 2rem;
+      flex: 1;
+    }
+
+    /* ----- BUTTON CENTERED inside each card ----- */
+    .card .btn-wrapper {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(145deg, #10b981, #047857);
+      border: none;
+      color: white;
+      font-weight: 700;
+      padding: 1rem 2rem;
+      border-radius: 60px;
+      font-size: 1.1rem;
+      width: fit-content;
+      box-shadow: 0 15px 25px -8px #000000b0, 0 1px 2px #ffffff50 inset;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+
+    .btn i {
+      transition: transform 0.2s;
+    }
+
+    .card:hover .btn i {
+      transform: translateX(6px);
+    }
+
+    .btn:hover {
+      background: linear-gradient(145deg, #0d9668, #035f43);
+      box-shadow: 0 20px 30px -5px black, 0 0 0 2px #ffffff80 inset;
+    }
+
+    /* ---------- TEAM SECTION ---------- */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 2rem 1.8rem;
+      margin: 3rem 0 2rem;
+    }
+
+    .team-member {
+      background: linear-gradient(145deg, #101f2e, #0b1925);
+      border-radius: 2.5rem;
+      padding: 2.2rem 1.5rem 2rem;
+      text-align: center;
+      border: 1px solid #285645;
+      transition: 0.3s;
+      box-shadow: 0 25px 35px -25px #000;
+    }
+
+    .team-member:hover {
+      border-color: #10b981;
+      transform: translateY(-8px) scale(1.02);
+      background: #153025;
+      box-shadow: 0 35px 45px -25px #10b98140, 0 0 0 1px #10b981 inset;
+    }
+
+    .avatar {
+      width: 110px;
+      height: 110px;
+      background: linear-gradient(135deg, #1b422b, #0e2f2a);
+      border-radius: 50%;
+      margin: 0 auto 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid #10b981;
+      box-shadow: 0 10px 20px -5px #000000cc, 0 0 30px #10b98160;
+    }
+
+    .avatar i {
+      font-size: 3.8rem;
+      color: #e2f0da;
+      filter: drop-shadow(2px 4px 4px black);
+    }
+
+    .team-member h3 {
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.25rem;
+      background: linear-gradient(145deg, #ffffff, #b0f0da);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .role-tag {
+      display: inline-block;
+      background: #10b98120;
+      border: 1px solid #10b98170;
+      padding: 0.3rem 1.4rem;
+      border-radius: 60px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #b4f0d0;
+      margin: 1rem 0 0.8rem;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+
+    .team-member p {
+      color: #b6cbd6;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      border-top: 1px dashed #3b5f4c;
+      padding-top: 1rem;
+      margin-top: 0.8rem;
+    }
+
+    .about-text {
+      background: #0b1a24b0;
+      backdrop-filter: blur(4px);
+      border-radius: 2.5rem;
+      padding: 2rem 2.5rem;
+      border-left: 8px solid #10b981;
+      box-shadow: 0 30px 40px -25px black;
+      font-size: 1.2rem;
+      color: #dde9f0;
+      font-weight: 300;
+      margin: 2rem 0 1rem;
+    }
+
+    .about-text i {
+      color: #10b981;
+      margin-right: 10px;
+    }
+
+    /* small pillar badges (optional decorative) */
+    .pillar-row {
+      display: flex;
+      gap: 1.2rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 3rem;
+      background: #0b1b2a80;
+      padding: 1rem 1.8rem;
+      border-radius: 60px;
+      backdrop-filter: blur(4px);
+      border: 1px solid #2a4a37;
+      width: fit-content;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .pillar-row span {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.95rem;
+      color: #cbd5e1;
+    }
+
+    .pillar-row i {
+      color: #10b981;
+    }
+
+    /* ---------- FOOTER (sticky to bottom, full width) ---------- */
+    footer {
+      width: 100%;
+      text-align: center;
+      padding: 3rem 1.5rem;
+      background: linear-gradient(180deg, #071a26, #0b2433);
+      color: #9ec7e0;
+      border-top: 1px solid #10b98155;
+      margin-top: auto;        /* Pushes footer to bottom if content is short */
+      flex-shrink: 0;
+    }
+
+    /* mobile fine-tuning */
+    @media (max-width: 600px) {
+      .section {
+        padding: 3rem 1.2rem;
+      }
+      .team-member {
+        padding: 1.8rem 1rem;
+      }
+      .avatar {
+        width: 90px;
+        height: 90px;
+      }
+      .avatar i {
+        font-size: 3rem;
+      }
+      .btn {
+        padding: 0.8rem 1.5rem;
+        font-size: 1rem;
+      }
+      .about-text {
+        padding: 1.5rem 1.2rem;
+      }
+    }
+
+    /* ensure no unwanted horizontal scroll */
+    .section, header, footer {
+      overflow-x: hidden;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER (full width) -->
+  <header>
+    <h1>Frootopica Systems</h1>
+    <div class="subtitle">
+      <i class="fas fa-satellite-dish" style="margin-right: 8px;"></i>
+      Smart Environmental Intelligence for Agriculture, Healthcare & Food Systems
+    </div>
+  </header>
+
+  <!-- PRODUCTS SECTION (cards with centered buttons) -->
+  <section class="section">
+    <div class="section-title">
+      <i class="fas fa-microchip"></i> 
+      <span>Our solutions</span>
+    </div>
+
+    <div class="products">
+      <!-- Frootopica card -->
+      <div class="card" onclick="location.href='pages/fruitguard.html'">
+        <h3><i class="fas fa-leaf"></i> Frootopica</h3>
+        <p>Multi‑fruit ripening chamber monitoring system measuring temperature, humidity and ethylene levels to ensure natural ripening and detect artificial ripening risks.</p>
+        <div class="btn-wrapper">
+          <span class="btn">Open Dashboard <i class="fas fa-arrow-right"></i></span>
+        </div>
+      </div>
+
+      <!-- Polar Pulse card -->
+      <div class="card" onclick="location.href='pages/polarpulse.html'">
+        <h3><i class="fas fa-snowflake"></i> Polar Pulse</h3>
+        <p>Medical refrigeration monitoring platform ensuring safe storage of vaccines and medicines with temperature tracking and inventory intelligence.</p>
+        <div class="btn-wrapper">
+          <span class="btn">Open Dashboard <i class="fas fa-arrow-right"></i></span>
+        </div>
+      </div>
+
+      <!-- SweetGuard card -->
+      <div class="card" onclick="location.href='pages/sweetguard.html'">
+        <h3><i class="fas fa-cake-candles"></i> SweetGuard</h3>
+        <p>Smart refrigeration monitoring system for bakeries and confectionery stores that tracks temperature and humidity conditions to protect food quality.</p>
+        <div class="btn-wrapper">
+          <span class="btn">Open Dashboard <i class="fas fa-arrow-right"></i></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEET THE TEAM SECTION (exact roles as requested) -->
+  <section class="section">
+    <div class="section-title">
+      <i class="fas fa-users"></i>
+      <span>Meet the team</span>
+    </div>
+
+    <div class="about-text">
+      <i class="fas fa-quote-left"></i> 
+      Four minds, one mission: intelligent environmental monitoring. From enclosure design to edge AI — meet the builders behind Frootopica, Polar Pulse and SweetGuard.
+    </div>
+
+    <div class="team-grid">
+      <!-- Antara Santra – 3D modelling the enclosures -->
+      <div class="team-member">
+        <div class="avatar"><i class="fas fa-cube"></i></div>
+        <h3>Antara Santra</h3>
+        <div class="role-tag">mechanical · 3d enclosures</div>
+        <p>Antara designs and 3D‑models all protective enclosures for field sensors. Her weather‑sealed housings keep electronics safe in ripening chambers and medical fridges.</p>
+      </div>
+
+      <!-- Hricha Samanta – AIML engineer -->
+      <div class="team-member">
+        <div class="avatar"><i class="fas fa-brain"></i></div>
+        <h3>Hricha Samanta</h3>
+        <div class="role-tag">AIML engineer</div>
+        <p>Hricha builds the machine learning models that detect ethylene anomalies and predict vaccine cold‑chain failures before they happen. She trains models on edge devices.</p>
+      </div>
+
+      <!-- Sourjya Ghosh – full‑stack developer -->
+      <div class="team-member">
+        <div class="avatar"><i class="fas fa-laptop-code"></i></div>
+        <h3>Sourjya Ghosh</h3>
+        <div class="role-tag">full‑stack developer</div>
+        <p>Sourjya creates the dashboards and MQTT infrastructure. From real‑time charts to responsive interfaces, he makes sure every platform is smooth and reliable.</p>
+      </div>
+
+      <!-- Goutam Ghosh – electronics & wiring -->
+      <div class="team-member">
+        <div class="avatar"><i class="fas fa-bolt"></i></div>
+        <h3>Goutam Ghosh</h3>
+        <div class="role-tag">electronics & wiring</div>
+        <p>Goutam handles all PCB layouts, sensor interfacing and power distribution. His clean wiring and robust connections guarantee reliable data from every node.</p>
+      </div>
+    </div>
+
+    <!-- optional decorative row (original hardware/software/AI tribute) -->
+    <div class="pillar-row">
+      <span><i class="fas fa-microchip"></i> hardware</span>
+      <span><i class="fas fa-laptop-code"></i> full‑stack</span>
+      <span><i class="fas fa-brain"></i> AIML</span>
+      <span><i class="fas fa-cube"></i> enclosures</span>
+      <span><i class="fas fa-bolt"></i> wiring</span>
+    </div>
+  </section>
+
+  <!-- FOOTER (now properly stuck to bottom, full width, exact text from screenshot) -->
+  <footer>
+    © 2026 Center of Excellence for Climate Change. All rights reserved.
+  </footer>
+
+  <!-- No extra scripts – ready to replace old code -->
+</body>
+</html>

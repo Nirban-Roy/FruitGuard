@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frootopica | Ripening Monitor</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --glass: rgba(30, 41, 59, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --accent-green: #10b981; 
+            --accent-red: #ef4444;   
+            --accent-blue: #3b82f6;  
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.15) 0px, transparent 50%);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header { text-align: center; margin-bottom: 3rem; animation: fadeIn 1s ease-out; }
+        h1 { font-weight: 800; font-size: 2.5rem; letter-spacing: -1px; background: linear-gradient(to right, #fff, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .subtitle { color: var(--text-muted); font-size: 0.9rem; letter-spacing: 1px; text-transform: uppercase; margin-top: 0.5rem; }
+
+        .dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2rem; width: 100%; max-width: 1200px; }
+
+        .card { background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--glass-border); border-radius: 24px; padding: 2rem; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden; }
+        .card:hover { transform: translateY(-5px); border-color: rgba(255,255,255,0.2); }
+
+        .status-line { position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: var(--accent-green); box-shadow: 0 0 15px var(--accent-green); transition: 0.5s; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .chamber-title { font-size: 1.25rem; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+        
+        .fruit-select { background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); color: var(--text-main); padding: 0.5rem 1rem; border-radius: 12px; outline: none; cursor: pointer; font-size: 1.1rem; transition: 0.2s; max-width: 180px; }
+        .fruit-select option { background-color: var(--bg-dark); color: #ffffff; font-size: 1.1rem; padding: 12px; }
+        .fruit-select:hover { background: rgba(255,255,255,0.05); }
+
+        .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+        .metric { background: rgba(255,255,255,0.03); border-radius: 16px; padding: 1.5rem; display: flex; flex-direction: column; align-items: center; position: relative; }
+        .metric-label { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.5rem; font-weight: 600; letter-spacing: 0.5px; }
+        .metric-value { font-size: 1.8rem; font-weight: 700; display: flex; align-items: baseline; }
+        .metric-unit { font-size: 0.9rem; margin-left: 4px; color: var(--text-muted); font-weight: 400; }
+        .metric-target { font-size: 0.75rem; margin-top: 5px; opacity: 0.5; }
+
+        .ethylene-box { background: rgba(0,0,0,0.2); border-radius: 16px; padding: 1.2rem; display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--glass-border); margin-bottom: 1.5rem; }
+        .eth-status { font-weight: 700; text-transform: uppercase; letter-spacing: 1px; font-size: 0.9rem; }
+        .eth-safe { color: var(--accent-green); text-shadow: 0 0 10px rgba(16, 185, 129, 0.4); }
+        .eth-danger { color: var(--accent-red); text-shadow: 0 0 15px rgba(239, 68, 68, 0.6); }
+
+        .analysis { padding-top: 1.5rem; border-top: 1px solid var(--glass-border); font-size: 0.85rem; color: var(--text-muted); display: flex; align-items: center; gap: 10px; }
+        
+        .footer { margin-top: auto; padding-top: 4rem; font-size: 0.8rem; color: var(--text-muted); opacity: 0.6; text-align: center; }
+        .text-green { color: var(--accent-green); }
+        .text-red { color: var(--accent-red); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse-red { 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } }
+        .alert-mode { animation: pulse-red 2s infinite; border-color: var(--accent-red); }
+
+        @media (max-width: 600px) { body { padding: 1rem; } h1 { font-size: 2rem; } .metrics-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Frootopica</h1>
+        <div class="subtitle">Intelligent Ripening Control System</div>
+    </header>
+
+    <div class="dashboard">
+
+        <div class="card" id="card-1">
+            <div class="status-line" id="line-1"></div>
+            <div class="card-header">
+                <div class="chamber-title"><i class="fas fa-box-open"></i> Chamber 01</div>
+                <select class="fruit-select" id="fruit-1" onchange="validate(1)">
+                    <option value="banana">🍌 Banana</option>
+                    <option value="mango">🥭 Mango</option>
+                    <option value="guava">🍐 Guava</option>
+                    <option value="sapota">🥔 Sapota (Chiku)</option>
+                    <option value="papaya">🍈 Papaya</option>
+                    <option value="pineapple">🍍 Pineapple</option>
+                    <option value="sweetlime">🍊 Sweet Lime</option>
+                    <option value="pomegranate">🔴 Pomegranate</option>
+                    <option value="apple">🍎 Apple</option>
+                    <option value="watermelon">🍉 Watermelon</option>
+                </select>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric"><span class="metric-label">TEMPERATURE</span><div class="metric-value" id="val-t-1">--<span class="metric-unit">°C</span></div><div class="metric-target" id="target-t-1">Target: --</div></div>
+                <div class="metric"><span class="metric-label">HUMIDITY</span><div class="metric-value" id="val-h-1">--<span class="metric-unit">%</span></div><div class="metric-target" id="target-h-1">Target: --</div></div>
+            </div>
+
+            <div class="ethylene-box">
+                <div><div style="font-size: 0.75rem; color: #94a3b8; margin-bottom: 4px;">ETHYLENE LEVEL</div><div class="eth-status eth-safe" id="val-e-1">WAITING...</div></div>
+                <i class="fas fa-wind" style="font-size: 1.5rem; opacity: 0.5;"></i>
+            </div>
+            <div class="analysis"><i class="fas fa-info-circle"></i><span id="msg-1">Select fruit to start monitoring...</span></div>
+        </div>
+
+        <div class="card" id="card-2">
+            <div class="status-line" id="line-2"></div>
+            <div class="card-header">
+                <div class="chamber-title"><i class="fas fa-box-open"></i> Chamber 02</div>
+                <select class="fruit-select" id="fruit-2" onchange="validate(2)">
+                    <option value="banana">🍌 Banana</option>
+                    <option value="mango">🥭 Mango</option>
+                    <option value="guava">🍐 Guava</option>
+                    <option value="sapota">🥔 Sapota (Chiku)</option>
+                    <option value="papaya">🍈 Papaya</option>
+                    <option value="pineapple">🍍 Pineapple</option>
+                    <option value="sweetlime">🍊 Sweet Lime</option>
+                    <option value="pomegranate">🔴 Pomegranate</option>
+                    <option value="apple">🍎 Apple</option>
+                    <option value="watermelon">🍉 Watermelon</option>
+                </select>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric"><span class="metric-label">TEMPERATURE</span><div class="metric-value" id="val-t-2">--<span class="metric-unit">°C</span></div><div class="metric-target" id="target-t-2">Target: --</div></div>
+                <div class="metric"><span class="metric-label">HUMIDITY</span><div class="metric-value" id="val-h-2">--<span class="metric-unit">%</span></div><div class="metric-target" id="target-h-2">Target: --</div></div>
+            </div>
+
+            <div class="ethylene-box">
+                <div><div style="font-size: 0.75rem; color: #94a3b8; margin-bottom: 4px;">ETHYLENE LEVEL</div><div class="eth-status eth-safe" id="val-e-2">WAITING...</div></div>
+                <i class="fas fa-wind" style="font-size: 1.5rem; opacity: 0.5;"></i>
+            </div>
+            <div class="analysis"><i class="fas fa-info-circle"></i><span id="msg-2">Select fruit to start monitoring...</span></div>
+        </div>
+
+    </div>
+
+    <div class="footer">© 2026 Center of Excellence for Climate Change. All rights reserved.</div>
+
+<script src="../backend.js"></script>
+<script>
+/* ================= STATE STORE & STANDARDS ================= */
+
+const state = {
+    1: { t: null, h: null, e: null },
+    2: { t: null, h: null, e: null }
+};
+
+// Dummy standards to prevent code crash - update these to your actual requirements
+const standards = {
+    banana: {tMin: 14, tMax: 18, hMin: 85, hMax: 90}, mango: {tMin: 18, tMax: 22, hMin: 85, hMax: 90},
+    guava: {tMin: 15, tMax: 20, hMin: 85, hMax: 90}, sapota: {tMin: 15, tMax: 20, hMin: 85, hMax: 90},
+    papaya: {tMin: 20, tMax: 25, hMin: 85, hMax: 90}, pineapple: {tMin: 15, tMax: 20, hMin: 85, hMax: 90},
+    sweetlime: {tMin: 15, tMax: 20, hMin: 85, hMax: 90}, pomegranate: {tMin: 15, tMax: 20, hMin: 85, hMax: 90},
+    apple: {tMin: 0, tMax: 4, hMin: 90, hMax: 95}, watermelon: {tMin: 10, tMax: 15, hMin: 85, hMax: 90}
+};
+
+/* ================= AJAX POLLING (Replaces WebSockets) ================= */
+
+function fetchMQTTData() {
+    fetch('api.php?action=read')
+        .then(response => response.json())
+        .then(res => {
+            if (res.status === 'success' && Object.keys(res.data).length > 0) {
+                
+                // Parse the incoming topics
+                for (const topic in res.data) {
+                    const value = parseFloat(res.data[topic]);
+                    const parts = topic.split('/');
+                    const chamberId = parts[1].replace("chamber", "");
+                    const type = parts[2];
+
+                    if (type === "temperature") state[chamberId].t = value;
+                    if (type === "humidity")    state[chamberId].h = value;
+                    if (type === "ethylene")    state[chamberId].e = value;
+                }
+                
+                updateUI(1);
+                updateUI(2);
+            }
+        })
+        .catch(err => console.error("Polling Error:", err));
+}
+
+// Start polling the PHP script every 3 seconds
+setInterval(fetchMQTTData, 3000);
+fetchMQTTData(); // Run immediately on load
+
+/* ================= UI UPDATE ================= */
+
+function updateUI(id) {
+    const d = state[id];
+
+    if (d.t !== null) {
+        document.getElementById(`val-t-${id}`).innerHTML = `${d.t.toFixed(1)}<span class="metric-unit">°C</span>`;
+    }
+    if (d.h !== null) {
+        document.getElementById(`val-h-${id}`).innerHTML = `${d.h.toFixed(1)}<span class="metric-unit">%</span>`;
+    }
+
+    const ethEl = document.getElementById(`val-e-${id}`);
+    if (d.e !== null) {
+        if (d.e === 1) {
+            ethEl.innerText = "CRITICAL SPIKE";
+            ethEl.className = "eth-status eth-danger";
+        } else {
+            ethEl.innerText = "NORMAL";
+            ethEl.className = "eth-status eth-safe";
+        }
+    }
+    validate(id);
+}
+
+/* ================= VALIDATION & ALERTING ================= */
+
+function validate(id) {
+    const fruit = document.getElementById(`fruit-${id}`).value;
+    const s = standards[fruit];
+    const d = state[id];
+
+    const card = document.getElementById(`card-${id}`);
+    const line = document.getElementById(`line-${id}`);
+    const msg = document.getElementById(`msg-${id}`);
+    const targetT = document.getElementById(`target-t-${id}`);
+    const targetH = document.getElementById(`target-h-${id}`);
+
+    targetT.innerText = `Target: ${s.tMin}-${s.tMax}°C`;
+    targetH.innerText = `Target: ${s.hMin}-${s.hMax}%`;
+
+    if (d.t === null || d.h === null || d.e === null) {
+        msg.innerText = "Waiting for sensor data...";
+        return;
+    }
+
+    let alertFlag = 0;
+    let issues = [];
+
+    if (d.t < s.tMin) { issues.push("Temp LOW"); alertFlag = 1; }
+    if (d.t > s.tMax) { issues.push("Temp HIGH"); alertFlag = 1; }
+    if (d.h < s.hMin) { issues.push("Humidity LOW"); alertFlag = 1; }
+    if (d.h > s.hMax) { issues.push("Humidity HIGH"); alertFlag = 1; }
+    if (d.e === 1) { issues.push("Ethylene LEAK"); alertFlag = 1; }
+
+    if (alertFlag === 0) {
+        card.classList.remove("alert-mode");
+        line.style.background = "var(--accent-green)";
+        line.style.boxShadow = "0 0 15px var(--accent-green)";
+        msg.innerHTML = `<span class="text-green">✔ Conditions Optimal for ${fruit}.</span>`;
+    } else {
+        card.classList.add("alert-mode");
+        line.style.background = "var(--accent-red)";
+        line.style.boxShadow = "0 0 15px var(--accent-red)";
+        msg.innerHTML = `<span class="text-red">⚠ ALERT: ${issues.join(", ")}</span>`;
+    }
+
+    updateGlobalAlert();
+}
+
+function updateGlobalAlert() {
+    let globalAlert = 0;
+
+    for (let i = 1; i <= 2; i++) {
+        const fruit = document.getElementById(`fruit-${i}`).value;
+        const s = standards[fruit];
+        const d = state[i];
+
+        if (d.t === null || d.h === null || d.e === null) continue;
+
+        if (d.t < s.tMin || d.t > s.tMax || d.h < s.hMin || d.h > s.hMax || d.e === 1) {
+            globalAlert = 1;
+        }
+    }
+
+    // Use Fetch API to push the alert via PHP
+    let formData = new FormData();
+    formData.append('topic', 'fruitguard/alert_status');
+    formData.append('message', String(globalAlert));
+
+    fetch('api.php?action=publish', {
+        method: 'POST',
+        body: formData
+    }).catch(err => console.error("Failed to push alert:", err));
+}
+</script>
+
+</body>
+</html>
