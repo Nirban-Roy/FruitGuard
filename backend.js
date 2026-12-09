@@ -1,6 +1,6 @@
 /* Stands in for a server so the dashboards run on GitHub Pages.
-   SENSOR READINGS come live over MQTT from the NirbanMQTT broker, which relays the
-   project broker. The alert status goes back the same way to the display device.
+   SENSOR READINGS come live over MQTT from the NirbanMQTT broker, where the sensing
+   device publishes them. The alert status goes back the same way to the display device.
    RECORDS (trays, patients, stock, orders) are saved only in this browser and start with
    made-up examples. */
 (function () {

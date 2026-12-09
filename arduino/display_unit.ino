@@ -1,5 +1,6 @@
 #include <ESP8266WiFi.h>
 #include <PubSubClient.h>
+#include <WiFiClientSecure.h>
 #include <Wire.h>
 #include <LiquidCrystal_I2C.h>
 
@@ -8,10 +9,8 @@
 #define WIFI_PASS "YOUR_WIFI_PASS"
 
 /* ================= MQTT ================= */
-#define MQTT_BROKER "YOUR_MQTT_BROKER"
-#define MQTT_PORT 1883
-#define MQTT_USER "YOUR_MQTT_USER"
-#define MQTT_PASS "YOUR_MQTT_PASS"
+#define MQTT_BROKER "nirbanmqtt.onrender.com"
+#define MQTT_PORT 443
 
 #define ALERT_TOPIC "fruitguard/alert_status"
 #define T1_TOPIC "fruitguard/chamber1/temperature"
@@ -23,7 +22,82 @@
 #define BUZZER_PIN D5
 LiquidCrystal_I2C lcd(0x27, 16, 2);
 
-WiFiClient espClient;
+
+/* ================= NIRBANMQTT LINK =================
+   NirbanMQTT accepts MQTT over a secure WebSocket (port 443). This small class carries
+   PubSubClient's bytes over that connection, so no extra library is needed. */
+class WebSocketLink : public Client {
+ public:
+  int connect(IPAddress, uint16_t) override { return 0; }   // a host name is needed
+  int connect(const char* host, uint16_t port) override {
+    stop();
+    net.setInsecure();            // encrypted, server certificate not checked
+    net.setTimeout(15000);
+    if (!net.connect(host, port)) return 0;
+    net.print(String("GET / HTTP/1.1\r\nHost: ") + host +
+              "\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Version: 13"
+              "\r\nSec-WebSocket-Key: RnJ1aXRHdWFyZERldmljZQ==\r\nSec-WebSocket-Protocol: mqtt\r\n\r\n");
+    if (net.readStringUntil('\n').indexOf("101") < 0) { stop(); return 0; }
+    while (net.readStringUntil('\n').length() > 1) {}        // skip the other headers
+    return 1;
+  }
+
+  using Print::write;
+  size_t write(uint8_t byte) override { return write(&byte, 1); }
+  size_t write(const uint8_t* data, size_t size) override {
+    for (size_t sent = 0; sent < size;) {
+      uint8_t part = size - sent > 120 ? 120 : size - sent;
+      if (!sendFrame(0x82, data + sent, part)) return 0;
+      sent += part;
+    }
+    return size;
+  }
+
+  int available() override {
+    while (remaining == 0 && net.available() >= 2) {
+      uint8_t first = net.read(), second = net.read();
+      uint32_t length = second & 0x7F;
+      if (length == 126) {
+        uint8_t extra[2];
+        if (net.readBytes(extra, 2) != 2) { stop(); return 0; }
+        length = (extra[0] << 8) | extra[1];
+      } else if (length == 127) { stop(); return 0; }
+      uint8_t type = first & 0x0F;
+      if (type <= 2) { remaining = length; continue; }       // data
+      uint8_t body[125];
+      if (type == 8 || length > 120 || net.readBytes(body, length) != length) { stop(); return 0; }
+      if (type == 9) sendFrame(0x8A, body, length);          // answer a ping
+    }
+    int ready = net.available();
+    return ready < (int)remaining ? ready : (int)remaining;
+  }
+  int read() override {
+    if (available() <= 0) return -1;
+    remaining--;
+    return net.read();
+  }
+  int read(uint8_t* buffer, size_t size) override {
+    size_t count = 0;
+    while (count < size && available() > 0) buffer[count++] = read();
+    return count;
+  }
+  int peek() override { return available() > 0 ? net.peek() : -1; }
+  void flush() override { net.flush(); }
+  void stop() override { net.stop(); remaining = 0; }
+  uint8_t connected() override { return net.connected(); }
+  operator bool() override { return net.connected(); }
+
+ private:
+  bool sendFrame(uint8_t type, const uint8_t* data, uint8_t size) {
+    uint8_t frame[126] = {type, uint8_t(0x80 | size), 0, 0, 0, 0};   // all-zero mask key
+    memcpy(frame + 6, data, size);
+    return net.write(frame, size + 6) == size_t(size + 6);
+  }
+  WiFiClientSecure net;
+  uint32_t remaining = 0;
+};
+
+WebSocketLink espClient;
 PubSubClient client(espClient);
 
 /* ================= DATA ================= */
@@ -130,7 +204,7 @@ void reconnectMQTT() {
     lcd.setCursor(0,0);
     lcd.print("Connecting MQTT");
 
-    if (client.connect("FruitGuard_LCD", MQTT_USER, MQTT_PASS)) {
+    if (client.connect(("FruitGuard_LCD_" + String(ESP.getChipId(), HEX)).c_str())) {
 
       Serial.println("Connected!");
 
@@ -220,7 +294,7 @@ void setup() {
 
   client.setServer(MQTT_BROKER, MQTT_PORT);
   client.setCallback(callback);
-  client.setKeepAlive(60);
+  client.setKeepAlive(30);
   client.setSocketTimeout(5);
 }
 

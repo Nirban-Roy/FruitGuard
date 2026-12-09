@@ -27,12 +27,11 @@ flowchart TD
     subgraph CH["Ripening or storage chamber"]
         A(["Temperature, humidity and ethylene"]) --> B["Sensing device (ESP8266)"]
     end
-    B -- "Wi-Fi" --> C{{"Project MQTT broker"}}
-    C <--> R{{"NirbanMQTT relay (secure web)"}}
-    R --> E["Dashboards: FruitGuard, PolarPulse, SweetGuard"]
+    B -- "Wi-Fi" --> C{{"NirbanMQTT broker (secure web)"}}
+    C --> E["Dashboards: FruitGuard, PolarPulse, SweetGuard"]
     E --> H[("Records in the browser")]
     E --> F{"Within the targets?"}
-    F -- "Alert status" --> R
+    F -- "Alert status" --> C
     C --> I[/"Display device (ESP8266, LCD display and buzzer)"/]
 
     classDef input fill:#1D4ED8,stroke:#1D4ED8,color:#fff
@@ -40,7 +39,7 @@ flowchart TD
     classDef data fill:#047857,stroke:#047857,color:#fff
     classDef output fill:#B45309,stroke:#B45309,color:#fff
     class A input
-    class B,C,R,E,F process
+    class B,C,E,F process
     class H data
     class I output
 ```
@@ -54,7 +53,18 @@ flowchart TD
 
 ## 🔌 Device code
 
-Add your Wi-Fi and broker details, then upload each sketch in `arduino/` to its device: `sensor_unit.ino` to the sensing device and `display_unit.ino` to the display device. That is all.
+1. In the Arduino IDE add the ESP8266 board package and the libraries **PubSubClient**, **DHT sensor library** (Adafruit) and **LiquidCrystal I2C**.
+2. In each sketch, type your Wi-Fi name and password.
+3. Upload `sensor_unit.ino` to the sensing device and `display_unit.ino` to the display device. For a second sensing device, change `chamber1` to `chamber2`.
+
+Both devices connect to [NirbanMQTT](https://github.com/Nirban-Roy/NirbanMQTT) by themselves. To use your own broker, deploy that repository and change its address in the two sketches and in `backend.js`.
+
+| Topic | Sent by |
+| --- | --- |
+| `fruitguard/chamber1/temperature`, `humidity`, `ethylene` (also `chamber2`) | Sensing device |
+| `fruitguard/alert_status` | Dashboard, read by the display device |
+
+> The broker is open, so anyone who knows the topic names can read or send these messages.
 
 ## 🗂️ Directory structure
 
