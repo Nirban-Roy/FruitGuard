@@ -1,40 +1,45 @@
-/* Stands in for the PHP server so the dashboards run on GitHub Pages.
-   SENSOR READINGS are real: the latest values the FruitGuard device sent, read from
-   planeto.in, so no broker password is needed here.
+/* Stands in for a server so the dashboards run on GitHub Pages.
+   SENSOR READINGS come live over MQTT from the NirbanMQTT broker, which relays the
+   project broker. The alert status goes back the same way to the display device.
    RECORDS (trays, patients, stock, orders) are saved only in this browser and start with
    made-up examples. */
 (function () {
   const page = location.pathname.split("/").pop().replace(".html", "") || "index";
-  const SITE = "https://www.planeto.in/backup/";
-  const realFetch = window.fetch.bind(window);
+  const BROKER = "wss://nirbanmqtt.onrender.com";
+  const LIBRARY = "https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js";
 
-  /* ---------- badge that says where the readings come from ---------- */
+  /* ---------- badge that says what is happening ---------- */
   const badge = document.createElement("div");
   badge.style.cssText = "position:fixed;left:10px;bottom:10px;z-index:99999;padding:6px 12px;border-radius:20px;font:600 12px sans-serif;color:#fff;background:#b45309;box-shadow:0 2px 8px #0005;max-width:90vw";
   const show = (text, good) => {
     badge.style.background = good ? "#047857" : "#b45309";
     badge.innerHTML = text + '<a href="../index.html" style="color:#fff;margin-left:10px">Home</a>';
   };
-  show("Contacting the device server…", false);
+  show("Connecting to the broker… (can take a minute)", false);
   document.body.appendChild(badge);
 
   /* ---------- sensor readings ---------- */
-  // The first address also carries ethylene; it works once that PHP file allows other sites.
-  const SOURCES = [SITE + "Frootopica/api.php?action=read", SITE + "PolarPulse/polarpulse_api.php?action=read"];
-  let source = 0;
-  async function readings() {
-    try {
-      const res = await (await realFetch(SOURCES[source], { cache: "no-store" })).json();
-      const data = res.data || {};
-      const any = Object.keys(data).length > 0;
-      show(any ? "● Latest readings from the FruitGuard device" : "No readings yet: switch the device on", any);
-      return res;
-    } catch (error) {
-      if (source === 0) { source = 1; return readings(); }
-      show("Device server cannot be reached", false);
-      return { status: "error", data: {} };
-    }
-  }
+  const latest = {};
+  let client = null;
+  const script = document.createElement("script");
+  script.src = LIBRARY;
+  script.onerror = () => show("The MQTT library did not load. Reload the page.", false);
+  script.onload = () => {
+    client = window.mqtt.connect(BROKER, { reconnectPeriod: 5000, connectTimeout: 90000 });
+    client.on("connect", () => {
+      client.subscribe("fruitguard/+/+");
+      if (!Object.keys(latest).length) show("Connected. Waiting for the device: switch it on", false);
+    });
+    client.on("close", () => show("Reconnecting to the broker…", false));
+    client.on("message", (topic, payload) => {
+      if (!/^fruitguard\/chamber[12]\/(temperature|humidity|ethylene)$/.test(topic)) return;
+      if (!Number.isFinite(parseFloat(payload.toString()))) return;
+      latest[topic] = payload.toString();
+      show("● Readings from the FruitGuard device", true);
+    });
+  };
+  document.head.appendChild(script);
+  const readings = () => ({ status: "success", data: { ...latest } });
 
   /* ---------- saved records ---------- */
   const KEY = "FruitGuard." + page;
@@ -149,7 +154,7 @@
     const action = new URL(url, location.href).searchParams.get("action");
     if (action === "read") return readings();
     // the SweetGuard page looks for its own topic names
-    if (action === "read_sensors") return readings().then((res) => ({ status: res.status, data: Object.fromEntries(Object.entries(res.data).map(([k, v]) => [k.replace("fruitguard/", "sweetguard/"), v])) }));
+    if (action === "read_sensors") return { status: "success", data: Object.fromEntries(Object.entries(latest).map(([k, v]) => [k.replace("fruitguard/", "sweetguard/"), v])) };
     if (page === "polarpulse") return polarpulse(action, body);
     if (page === "sweetguard") return sweetguard(action, body);
     return { status: "error" };
@@ -157,10 +162,14 @@
 
   /* ---------- catch the calls the pages used to send to PHP ---------- */
   const isApi = (url) => String(url).includes(".php");
+  const realFetch = window.fetch.bind(window);
   window.fetch = (url, options) => {
     if (!isApi(url)) return realFetch(url, options);
-    // the buzzer alert is not sent from this public copy
-    if (String(url).includes("action=publish")) return Promise.resolve(new Response('{"status":"success"}'));
+    // alert status for the display device
+    if (String(url).includes("action=publish")) {
+      if (client && client.connected) client.publish(options.body.get("topic"), options.body.get("message"));
+      return Promise.resolve(new Response('{"status":"success"}'));
+    }
     return Promise.resolve(answer(url, {})).then((result) => new Response(JSON.stringify(result)));
   };
 

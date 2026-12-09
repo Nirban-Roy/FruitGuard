@@ -20,57 +20,55 @@ FruitGuard turns a refrigerator or cooling chamber into a controlled chamber tha
 
 ## 🏗️ System architecture
 
-A normal refrigerator or cooling chamber becomes a controlled chamber. A sensing device watches the air inside, the readings travel over MQTT, and the dashboards and an alert device react to them.
+A normal refrigerator or cooling chamber becomes a controlled chamber. A sensing device watches the air inside, the readings travel over MQTT, and the dashboards and a display device react to them.
 
 ```mermaid
 flowchart TD
     subgraph CH["Ripening or storage chamber"]
         A(["Temperature, humidity and ethylene"]) --> B["Sensing device (ESP8266)"]
     end
-    B -- "Wi-Fi" --> C{{"MQTT broker"}}
-    C --> D["Web server (PHP)"]
-    D --> H[("Database")]
-    D --> E["Dashboards: FruitGuard, PolarPulse, SweetGuard"]
+    B -- "Wi-Fi" --> C{{"Project MQTT broker"}}
+    C <--> R{{"NirbanMQTT relay (secure web)"}}
+    R --> E["Dashboards: FruitGuard, PolarPulse, SweetGuard"]
+    E --> H[("Records in the browser")]
     E --> F{"Within the targets?"}
-    F -- "No" --> G["Alert status"]
-    G --> C
-    C --> I[/"Alert device (ESP8266, LCD and buzzer)"/]
+    F -- "Alert status" --> R
+    C --> I[/"Display device (ESP8266, LCD display and buzzer)"/]
 
     classDef input fill:#1D4ED8,stroke:#1D4ED8,color:#fff
     classDef process fill:#6D28D9,stroke:#6D28D9,color:#fff
     classDef data fill:#047857,stroke:#047857,color:#fff
     classDef output fill:#B45309,stroke:#B45309,color:#fff
     class A input
-    class B,C,D,E,F process
+    class B,C,R,E,F process
     class H data
-    class G,I output
+    class I output
 ```
 
 ## ▶️ Use it
 
-1. Open the live demo and choose an application.
-2. Switch the device on: its temperature and humidity appear by themselves. When it is off, the last values it sent are shown.
-3. Records you add are saved only in your own browser. The example names are made up.
-
-This GitHub copy reads the readings through the project server at [planeto.in](https://www.planeto.in/backup/index.html), with `backend.js` standing in for the PHP files. The ethylene status and the buzzer alert work on the planeto.in site.
+1. Open the live demo and choose an application. The first connection can take a minute.
+2. Switch the sensing device on: its readings appear by themselves.
+3. The alert status is sent back to the display device, which shows the readings on its LCD and sounds the buzzer.
+4. Records you add are saved only in your own browser. The example names are made up.
 
 ## 🔌 Device code
 
-Add your Wi-Fi and broker details, then upload each sketch in `arduino/` to its device: `sensor_unit.ino` to the sensing device and `display_unit.ino` to the alert device. That is all.
+Add your Wi-Fi and broker details, then upload each sketch in `arduino/` to its device: `sensor_unit.ino` to the sensing device and `display_unit.ino` to the display device. That is all.
 
 ## 🗂️ Directory structure
 
 ```text
 FruitGuard/
 ├── index.html              home page
-├── backend.js              sensor readings and saved records
+├── backend.js              MQTT connection and saved records
 ├── pages/
 │   ├── fruitguard.html     ripening chambers
 │   ├── polarpulse.html     medicine storage
 │   └── sweetguard.html     cake and sweet storage
 ├── arduino/
 │   ├── sensor_unit.ino     sensing device
-│   └── display_unit.ino    alert device
+│   └── display_unit.ino    display device
 └── README.md
 ```
 
